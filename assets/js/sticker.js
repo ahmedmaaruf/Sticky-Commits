@@ -123,6 +123,7 @@ export class StickerCard extends HTMLElement {
   #custom = new CSSStyleSheet();
   #raf = 0;
   #pt = [0.5, 0.5];
+  #backReady = false;
 
   constructor() {
     super();
@@ -160,6 +161,7 @@ export class StickerCard extends HTMLElement {
   }
 
   flip(force) {
+    if (force ?? !this.hasAttribute('flipped')) this.#buildBack();
     const on = this.toggleAttribute('flipped', force);
     this.#syncFaces();
     this.dispatchEvent(new CustomEvent('sticker-flip', { bubbles: true, composed: true, detail: { flipped: on } }));
@@ -199,6 +201,14 @@ export class StickerCard extends HTMLElement {
     if (e.target !== this || this.hasAttribute('noflip')) return;
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.flip(); }
   };
+
+  /** The back is only built the first time the sticker flips, so pictures that
+      only show on the back (sometimes big GIFs) aren't downloaded for everyone. */
+  #buildBack() {
+    if (this.#backReady || !this.#data) return;
+    this.#backReady = true;
+    this.#root.querySelector('.back > .wrap')?.replaceChildren(this.#back(this.#data));
+  }
 
   #syncFaces() {
     const flipped = this.hasAttribute('flipped');
@@ -261,10 +271,12 @@ export class StickerCard extends HTMLElement {
         h('div', { class: 'peel', part: 'peel' })),
       d.attach !== 'none' && h('div', { class: `attach ${d.attach}`, part: d.attach }));
 
-    const back = h('div', { class: 'face back', inert: true }, h('div', { class: 'wrap' }, this.#back(d)));
+    const back = h('div', { class: 'face back', inert: true }, h('div', { class: 'wrap' }));
 
     this.#root.replaceChildren(
       h('div', { class: 'scene' }, h('div', { class: 'tilt' }, h('div', { class: 'flipper' }, front, back))));
+    this.#backReady = false;
+    if (this.hasAttribute('flipped')) this.#buildBack();
     this.#syncFaces();
     requestAnimationFrame(this.#fit);
   }

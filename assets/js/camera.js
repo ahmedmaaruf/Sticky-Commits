@@ -19,6 +19,7 @@ export function createCamera(viewport, world, { rulerX, rulerY, minimap, zoomLab
   let drawQueued = 0;
   let exploring = false;
   let mmMap = null;
+  let settle = 0;
 
   const vw = () => viewport.clientWidth;
   const vh = () => viewport.clientHeight;
@@ -37,6 +38,12 @@ export function createCamera(viewport, world, { rulerX, rulerY, minimap, zoomLab
     ty = vh() / 2 - cy * s;
 
     world.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${s.toFixed(4)})`;
+    // While the camera moves, the browser slides the wall around as one ready-made
+    // picture instead of redrawing every sticker (shadows, GIFs…) each frame.
+    // Once it settles, the hint goes away and the stickers redraw sharp at the new zoom.
+    if (!settle) world.style.willChange = 'transform';
+    clearTimeout(settle);
+    settle = setTimeout(() => { settle = 0; world.style.willChange = ''; }, 180);
     const st = viewport.style;
     st.setProperty('--gx', `${tx.toFixed(1)}px`);
     st.setProperty('--gy', `${ty.toFixed(1)}px`);
