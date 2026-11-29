@@ -23,7 +23,7 @@ const RAYS = [44, 33, 41, 30, 45, 35, 42, 31, 43, 34, 40, 32];
 const preview = new URLSearchParams(location.search).get('contest-preview');
 const base = contestInfo(config);
 const now = () => {
-  if (!base.enabled || !preview) return Date.now();
+  if (!base.enabled || !preview || base.phase === 'paused') return Date.now();
   if (preview === 'before') return base.start - 3 * 864e5 - 5 * 36e5;
   if (preview === 'ended') return base.end + 36e5;
   return Date.now();
@@ -110,7 +110,9 @@ function setupContest() {
   $('#prize-detail').textContent = info.detail || `The sticker with the most likes when the contest ends wins ${info.prize}.`;
 
   const day = (ms) => new Date(ms).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-  $('#contest-dates').textContent = `🏆 The Sticker Contest · ${day(info.start)} – ${day(info.end)}`;
+  $('#contest-dates').textContent = info.phase === 'paused'
+    ? `🏆 The Sticker Contest · ${info.hold.when}`
+    : `🏆 The Sticker Contest · ${day(info.start)} – ${day(info.end)}`;
 
   const rules = [
     ['❤️', 'Most likes wins.', 'One like per person on each sticker.'],
@@ -141,7 +143,11 @@ function tickCountdown() {
   const when = $('#cd-when');
   const countdown = $('#countdown');
   $('#cta-vote').textContent = info.phase === 'running' ? '❤️ Vote on the wall' : '🔭 See the wall';
-  if (info.phase === 'ended') {
+  if (info.phase === 'paused') {
+    label.textContent = `⏸️ ${info.hold.title}`;
+    countdown.hidden = true;
+    when.textContent = info.hold.message;
+  } else if (info.phase === 'ended') {
     label.textContent = '🎉 The contest is over!';
     countdown.hidden = true;
     when.textContent = `Voting closed ${fmtDate(info.end)}.`;
@@ -207,7 +213,7 @@ function renderLeader() {
   }
 
   const box = $('#leader');
-  box.hidden = info.phase === 'before' || !top;
+  box.hidden = info.phase === 'before' || info.phase === 'paused' || !top;
   box.classList.toggle('winner', ended);
   if (box.hidden) return;
   box.href = `wall.html#sticker-${top.id}`;
@@ -322,7 +328,9 @@ function renderRace() {
   $('#fame-title').textContent = info.enabled && info.phase === 'ended' ? '🏁 Final results' : '🏁 The race so far';
   $('#fame-sub').textContent = info.enabled && info.phase === 'ended'
     ? 'Thank you for every sticker, like and comment 💖'
-    : 'The top 3 right now — every like counts.';
+    : info.phase === 'paused'
+      ? `The most-loved stickers so far. The contest starts again in ${info.hold.when}.`
+      : 'The top 3 right now — every like counts.';
 
   const podium = $('#podium');
   podium.replaceChildren();

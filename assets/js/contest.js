@@ -2,9 +2,23 @@
 //  The sticker contest: dates, phases and the ranking rules.
 // ═══════════════════════════════════════════════════════════════
 
-/** Where the contest is right now: 'before' | 'running' | 'ended' (or disabled). */
+/** Where the contest is right now: 'before' | 'running' | 'ended' | 'paused' (or disabled). */
 export function contestInfo(config, now = Date.now()) {
   const c = config.contest || {};
+  if (c.enabled && c.onHold) {
+    return {
+      enabled: true,
+      phase: 'paused',
+      votingOpen: false,
+      hold: {
+        when: c.onHold.when || 'soon',
+        title: c.onHold.title || 'The contest is on hold',
+        message: c.onHold.message || '',
+      },
+      prize: c.prize || 'a prize',
+      detail: c.prizeDetail || '',
+    };
+  }
   const start = Date.parse(c.start);
   const end = Date.parse(c.end);
   if (!c.enabled || !Number.isFinite(start) || !Number.isFinite(end) || end <= start) {
@@ -48,6 +62,7 @@ export const fmtDate = (ms) => new Date(ms).toLocaleString(undefined, {
 /** Short "12d 4h left" style label for chips. */
 export function shortLeft(info, now = Date.now()) {
   if (!info.enabled) return '';
+  if (info.phase === 'paused') return `On hold until ${info.hold.when}`;
   if (info.phase === 'ended') return 'Contest closed';
   const t = timeLeft((info.phase === 'before' ? info.start : info.end) - now);
   const span = t.days ? `${t.days}d ${t.hours}h` : t.hours ? `${t.hours}h ${t.mins}m` : `${t.mins}m ${t.secs}s`;

@@ -135,7 +135,8 @@ function paintContestChip() {
   chip.hidden = !info.enabled;
   if (!info.enabled) return;
   chip.textContent = `🏆 ${shortLeft(info)}`;
-  chip.title = info.phase === 'running' ? `Most likes by ${fmtDate(info.end)} wins ${info.prize}` : '';
+  chip.title = info.phase === 'running' ? `Most likes by ${fmtDate(info.end)} wins ${info.prize}`
+    : info.phase === 'paused' ? info.hold.message : '';
 }
 
 // ── board ──────────────────────────────────────────────────────
@@ -612,6 +613,7 @@ async function toggleLike(card, btn) {
   const info = contestInfo(config);
   if (info.enabled && !info.votingOpen) {
     if (info.phase === 'before') toast(`🗓️ Voting opens ${fmtDate(info.start)} — get your sticker in first!`, 3200);
+    else if (info.phase === 'paused') toast(`⏸️ Likes are paused — the contest starts again in ${info.hold.when}.`, 3600);
     else {
       const winner = rankCards(state.cards, tally.count, tally.last)[0];
       toast(`🏁 Voting has closed${winner ? ` — congrats ${winner.name}! 🏆` : '.'}`, 3200);

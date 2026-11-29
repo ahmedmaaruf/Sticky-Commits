@@ -33,6 +33,14 @@ window.STICKER_WALL = {
   // Times include the time zone (+03:00), so everyone sees the same deadline.
   contest: {
     enabled: true,
+    // ⏸️ On hold: while this is here, the countdown is replaced by this notice and
+    // likes are paused. To restart, set new `start` / `end` dates below (and in
+    // Supabase), then delete this whole `onHold` block.
+    onHold: {
+      when: 'January 2027',
+      title: 'The contest moves to January 2027',
+      message: "We're running a little late sharing access codes with Stage 2 and Stage 3 Informatics students, so the contest is on hold until they can join too. Once they're in, the contest starts again in January 2027 with a new countdown, so everyone gets a fair shot at the prize. Until then, you can still add your sticker and explore the wall.",
+    },
     start: '2026-11-13T00:00:00+03:00',
     end: '2026-12-01T23:59:59+03:00',
     prize: '1 month of Claude',

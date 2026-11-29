@@ -1709,6 +1709,19 @@ a.chip-gold:hover { translate: 0 -2px; }
   to   { transform: rotateX(0deg); filter: brightness(1); }
 }
 .cd-when { margin: 12px 2px 0; color: var(--muted); font-weight: 800; font-size: .9rem; }
+/* ⏸️ Contest on hold: the countdown's spot shows a notice card instead */
+.contest[data-phase='paused'] .cd-when {
+  margin: 4px 0 0;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.55;
+  box-shadow: 0 0 0 4px var(--outline), 0 8px 0 4px var(--outline-d);
+}
+:root[data-theme='dark'] .contest[data-phase='paused'] .cd-when { box-shadow: 0 0 0 4px #2c2452, 0 8px 0 4px #191333; }
 
 .leader {
   display: flex;
