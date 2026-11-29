@@ -1,0 +1,13 @@
+{
+  "$schema": "../../card.schema.json",
+  "name": "Anya",
+  "image": "card.gif",
+  "imageFit": "contain",
+  "pattern": "none",
+  "colors": {
+    "background": "#0c0c21",
+    "text": "#ece4ff",
+    "accent": "#b58cff"
+  },
+  "css": "style.css"
+}

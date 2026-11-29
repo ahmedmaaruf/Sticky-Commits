@@ -1,0 +1,27 @@
+/* The GIF is a finished card design (frame, name and all),
+   so let it fill the whole front of the sticker instead of a small photo window. */
+
+.front .sticker {
+  padding: 0;
+  background: #0c0c21;
+}
+
+.front .surface {
+  padding: 0;
+  border-radius: inherit;
+  background: #0c0c21;
+}
+
+.front .photo {
+  height: 100%;
+  border-radius: inherit;
+  box-shadow: none;
+  background: #0c0c21;
+}
+
+/* The art already has her name and tagline on it. */
+.front .name,
+.front .title,
+.front .emoji-bubble {
+  display: none;
+}
